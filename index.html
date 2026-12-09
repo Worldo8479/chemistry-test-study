@@ -148,7 +148,7 @@ button:focus-visible { outline: 2px solid #365b94; outline-offset: 3px; }
   <div>
     <div class="eyebrow">Integrated Science · Unit 2</div>
     <h1>Chemistry<br>study quiz</h1>
-    <p>Choose an answer to check it. If you miss one, a worked example shows how to solve it.</p>
+    <p>Each round draws 25 questions from a larger bank. If you miss one, a worked example shows how to solve it.</p>
   </div>
   <div class="elements" aria-hidden="true">
     <div class="tile"><small>6</small><b>C</b><small>Carbon</small></div>
@@ -188,8 +188,215 @@ const bank=[
 {t:'Lewis structures',q:'What shape does the Unit 2 review identify for a water molecule (H₂O)?',o:['Straight line','Bent, with oxygen bonded to two hydrogens','Triangle with hydrogen at the center','Circular ring'],a:1,w:['Oxygen is the central atom in the simple H₂O structure.','It forms one covalent bond to each of the two hydrogen atoms.','The molecule is bent, not a straight line.'],e:'Example: draw H–O–H and add two lone pairs to oxygen. Those lone pairs help explain why the three atoms are not arranged in a straight line.'},
 {t:'Ionic formulas',q:'What is the formula for magnesium oxide from Mg²⁺ and O²⁻?',o:['MgO','Mg₂O','MgO₂','Mg₂O₂'],a:0,w:['Magnesium has +2 and oxide has −2.','The charges cancel in a one-to-one ratio.','Reduce to the simplest whole-number ratio: MgO.'],e:'Example: Ca²⁺ and O²⁻ also form CaO. Although the charges are both 2, one of each already balances.'}
 ];
+
+const roundSize = 25;
+
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function addQuestion(t, q, answer, alternatives, w, e) {
+  const o = [...new Set([String(answer), ...alternatives.map(String)])].slice(0, 4);
+  bank.push({t, q, o, a: 0, w, e});
+}
+
+function subscripts(formula) {
+  return formula.replace(/\d/g, digit => '₀₁₂₃₄₅₆₇₈₉'[Number(digit)]);
+}
+
+const mainGroupElements = [
+  ['Li', 1, 3, [2,1]], ['Be', 2, 4, [2,2]], ['B', 13, 5, [2,3]],
+  ['C', 14, 6, [2,4]], ['N', 15, 7, [2,5]], ['O', 16, 8, [2,6]],
+  ['F', 17, 9, [2,7]], ['Ne', 18, 10, [2,8]], ['Na', 1, 11, [2,8,1]],
+  ['Al', 13, 13, [2,8,3]], ['Si', 14, 14, [2,8,4]], ['P', 15, 15, [2,8,5]],
+  ['S', 16, 16, [2,8,6]], ['Cl', 17, 17, [2,8,7]], ['Ar', 18, 18, [2,8,8]],
+  ['K', 1, 19, [2,8,8,1]], ['Ca', 2, 20, [2,8,8,2]]
+];
+
+mainGroupElements.forEach(([symbol, group, atomicNumber, shells], i) => {
+  const valence = shells.at(-1);
+  const valencePrompt = [
+    'How many dots belong in the Lewis symbol for ' + symbol + ' (Group ' + group + ')?',
+    symbol + ' is in Group ' + group + '. How many electrons are in its outer shell?',
+    'Which number gives the valence electrons for ' + symbol + ' in Group ' + group + '?'
+  ][i % 3];
+  addQuestion('Valence electrons', valencePrompt, valence,
+    [group, valence + 1, Math.max(1, valence - 1), valence === 2 ? 6 : 2, 4, 6],
+    ['Locate ' + symbol + ' in Group ' + group + '.',
+     group <= 2 ? 'For this main group, use the group number.' : 'For Groups 13–18, subtract 10 to find the valence count. Helium is an exception.',
+     'Draw one dot per outer electron. ' + symbol + ' gets ' + valence + '.'],
+    'Example: a neutral selenium atom is in Group 16, so its Lewis symbol has six dots.');
+
+  const configuration = shells.join(', ');
+  const near = [...shells];
+  near[near.length - 1]++;
+  const fewer = [...shells];
+  fewer[fewer.length - 1]--;
+  const misplaced = [1, ...shells.slice(1, -1), valence + 1];
+  const shellPrompt = i % 2 === 0
+    ? 'A neutral ' + symbol + ' atom has atomic number ' + atomicNumber + '. How are its electrons arranged by shell?'
+    : 'Pick the shell arrangement for neutral ' + symbol + ' (' + atomicNumber + ' electrons), starting with the innermost shell.';
+  addQuestion('Electron configuration', shellPrompt, configuration,
+    [near.join(', '), fewer.filter(Boolean).join(', '), misplaced.join(', ')],
+    ['A neutral ' + symbol + ' atom has ' + atomicNumber + ' electrons.',
+     'Start at the innermost shell and fill outward for this atom.',
+     'Check the total: ' + shells.join(' + ') + ' = ' + atomicNumber + '.'],
+    'Example: Mg has 12 electrons. Its shells are 2, 8, 2, which add up to 12.');
+});
+
+const ionExercises = [
+  ['Li',1,1], ['K',1,1], ['Rb',1,1], ['Sr',2,2], ['Ba',2,2], ['Ra',2,2],
+  ['Al',13,3], ['N',15,-3], ['P',15,-3], ['S',16,-2], ['Se',16,-2],
+  ['F',17,-1], ['Br',17,-1], ['I',17,-1]
+];
+const signed = n => n > 0 ? '+' + n : '−' + Math.abs(n);
+
+ionExercises.forEach(([symbol, group, charge], i) => {
+  const valence = group <= 2 ? group : group - 10;
+  const count = Math.abs(charge);
+  const exchange = charge > 0 ? 'loses' : 'gains';
+  const action = exchange + ' ' + count;
+  const contrary = (charge > 0 ? 'gains' : 'loses') + ' ' + count;
+  const explain = ['Group ' + group + ' gives ' + symbol + ' ' + valence + ' valence electrons.',
+    'To reach a filled shell in this model, the atom ' + action + ' electron' + (count === 1 ? '.' : 's.'),
+    'Losing electrons gives a positive charge. Gaining electrons gives a negative charge. Here the charge is ' + signed(charge) + '.'];
+  if (i % 2 === 0) {
+    addQuestion('Ion charges', 'What charge does ' + symbol + ' typically have as a one-atom ion?', signed(charge),
+      [signed(-charge), '+2', '−2', '+1', '−1'], explain,
+      'Example: a magnesium atom loses two electrons and becomes Mg²⁺.');
+  } else {
+    addQuestion('Ion charges', 'What does a neutral ' + symbol + ' atom do when it forms its usual one-atom ion?',
+      action + ' electron(s)', [contrary + ' electron(s)', exchange + ' ' + (count + 1) + ' electron(s)', 'changes its proton count'],
+      explain, 'Example: chlorine gains one electron to turn its seven valence electrons into eight.');
+  }
+});
+
+const ionicPairs = [
+  ['Li','lithium',1,'F','fluoride',1], ['Ca','calcium',2,'N','nitride',3],
+  ['Fe','iron(III)',3,'SO4','sulfate',2,true], ['Co','cobalt(II)',2,'PO4','phosphate',3,true],
+  ['Na','sodium',1,'OH','hydroxide',1,true], ['Al','aluminum',3,'CO3','carbonate',2,true],
+  ['K','potassium',1,'I','iodide',1], ['Na','sodium',1,'P','phosphide',3],
+  ['Ni','nickel(II)',2,'Cl','chloride',1], ['Mg','magnesium',2,'OH','hydroxide',1,true],
+  ['Ba','barium',2,'Cl','chloride',1], ['Cu','copper(I)',1,'O','oxide',2],
+  ['Fe','iron(II)',2,'SO4','sulfate',2,true], ['Al','aluminum',3,'S','sulfide',2],
+  ['K','potassium',1,'CO3','carbonate',2,true], ['Zn','zinc',2,'NO3','nitrate',1,true],
+  ['Sr','strontium',2,'Br','bromide',1], ['Ca','calcium',2,'Cl','chloride',1]
+];
+const romanAlternates = {
+  'iron(III)': 'iron(II)', 'iron(II)': 'iron(III)',
+  'cobalt(II)': 'cobalt(III)', 'nickel(II)': 'nickel(III)', 'copper(I)': 'copper(II)'
+};
+
+ionicPairs.forEach(([metal, metalName, positive, ion, ionName, negative, polyatomic], i) => {
+  const divisor = positive === negative ? positive : 1;
+  const cations = negative / divisor;
+  const anions = positive / divisor;
+  const name = metalName + ' ' + ionName;
+  function formula(c, a) {
+    const negativePart = a > 1 && polyatomic ? '(' + ion + ')' : ion;
+    return subscripts(metal + (c === 1 ? '' : c) + negativePart + (a === 1 ? '' : a));
+  }
+  const correctFormula = formula(cations, anions);
+  const groupNote = polyatomic && anions > 1 ? ' Keep each ' + ionName + ' together in parentheses.' : '';
+  const balance = cations + ' × (+' + positive + ') + ' + anions + ' × (−' + negative + ') = 0.';
+  addQuestion('Ionic formulas', i % 2 ? 'Which formula represents ' + name + '?' : 'Write the formula for ' + name + '.',
+    correctFormula, [formula(cations + 1, anions), formula(cations, anions + 1), formula(cations + 1, anions + 1)],
+    ['A ' + metalName + ' ion has charge +' + positive + '. A ' + ionName + ' ion has charge −' + negative + '.',
+     'Use the smallest ion counts that balance the charges. ' + balance,
+     'Write the positive ion first: ' + correctFormula + '.' + groupNote],
+    'Example: Ba²⁺ and F⁻ form BaF₂ because one +2 ion needs two −1 ions.');
+  const alternateMetal = romanAlternates[metalName];
+  addQuestion('Ionic naming', i % 2 ? 'Identify the compound ' + correctFormula + '.' : 'What is the name of ' + correctFormula + '?',
+    name, [alternateMetal ? alternateMetal + ' ' + ionName : ionName + ' ' + metalName,
+      metalName + (ionName === 'oxide' ? ' fluoride' : ' oxide'), metalName + ' ' + (ionName === 'chloride' ? ' bromide' : ' chloride')],
+    ['Read the positive ion first: ' + metal + '. The negative ion is ' + ionName + '.',
+     'Use charge balance to check the charge on each metal ion. ' + balance,
+     alternateMetal ? 'Include the Roman numeral for the charge on one metal ion: ' + name + '.' : 'Name the positive ion first, then name the negative ion: ' + name + '.'],
+    'Example: CuCl₂ contains two chloride ions with a total charge of −2. It is copper(II) chloride.');
+});
+
+const molecularPairs = [
+  ['N',2,'O',3,'dinitrogen trioxide'], ['S',1,'F',6,'sulfur hexafluoride'],
+  ['C',1,'Cl',4,'carbon tetrachloride'], ['P',1,'Br',5,'phosphorus pentabromide'],
+  ['Cl',2,'O',7,'dichlorine heptoxide'], ['P',4,'S',10,'tetraphosphorus decasulfide'],
+  ['N',1,'F',3,'nitrogen trifluoride'], ['S',1,'Cl',2,'sulfur dichloride'],
+  ['C',1,'Br',4,'carbon tetrabromide'], ['N',2,'O',4,'dinitrogen tetroxide']
+];
+const prefixes = ['', 'mono', 'di', 'tri', 'tetra', 'penta', 'hexa', 'hepta', 'octa', 'nona', 'deca'];
+
+molecularPairs.forEach(([first, n, second, m, name]) => {
+  function formula(a, b) {
+    return subscripts(first + (a === 1 ? '' : a) + second + (b === 1 ? '' : b));
+  }
+  const correctFormula = formula(n, m);
+  addQuestion('Covalent formulas', 'Which formula matches ' + name + '?', correctFormula,
+    [formula(n + 1, m), formula(n, m - 1), formula(n + 1, m - 1)],
+    [n === 1 ? 'There is no prefix on the first element, so write one ' + first + '.' : prefixes[n] + '- tells you to write ' + n + ' atoms of ' + first + '.',
+     prefixes[m] + '- tells you there are ' + m + ' atoms of ' + second + '. The prefix may shorten before oxide.',
+     'Put the counts after their element symbols: ' + correctFormula + '.'],
+    'Example: sulfur dioxide has one sulfur and two oxygens, so its formula is SO₂.');
+  addQuestion('Covalent naming', 'Match ' + correctFormula + ' to its name.', name,
+    molecularPairs.filter(pair => pair[4] !== name && (pair[0] === first || pair[2] === second))
+      .concat(molecularPairs.filter(pair => pair[4] !== name)).map(pair => pair[4]),
+    ['Read the subscripts. There are ' + n + ' atoms of ' + first + ' and ' + m + ' of ' + second + '.',
+     'Use ' + (n === 1 ? 'no prefix on the first element' : prefixes[n] + '- for the first element') + ' and ' + prefixes[m] + '- for the second.',
+     'Change the second element’s ending to –ide. The result is ' + name + '.'],
+    'Example: N₂O₅ is dinitrogen pentoxide. Di- means two and penta- means five.');
+});
+
+const concepts = [
+  ['Periodic trends', 'Which Group 1 metal generally reacts more vigorously with water, lithium or potassium?',
+   'Potassium', ['Lithium', 'They react equally', 'Neither reacts with water'],
+   ['Potassium is below lithium and has more occupied shells.', 'Its outer electron is farther away and more shielded by inner electrons.', 'It loses that electron more readily, so it generally reacts more vigorously.'],
+   'Example: sodium is between lithium and potassium and also reacts more vigorously than lithium.'],
+  ['Periodic trends', 'Which halogen more readily gains an electron in the usual Group 17 reactivity trend?',
+   'Fluorine compared with iodine', ['Iodine compared with fluorine', 'Both have the same reactivity', 'Neither can gain an electron'],
+   ['Find fluorine above iodine in Group 17.', 'Fluorine has fewer shells, so there is less shielding and the outer shell is closer to the nucleus.', 'Group 17 reactivity generally decreases as you go down the group.'],
+   'Example: chlorine is above bromine and is generally more reactive.'],
+  ['Periodic trends', 'Which pulls more strongly on shared electrons, phosphorus or chlorine?',
+   'Chlorine', ['Phosphorus', 'They pull equally', 'Neither attracts shared electrons'],
+   ['Both elements are in Period 3.', 'Electronegativity generally increases from left to right across a period.', 'Chlorine is farther right, so it attracts shared electrons more strongly.'],
+   'Example: fluorine pulls more strongly on the shared electrons in C–F than carbon does.'],
+  ['Periodic table', 'Where do you usually find metalloids on the periodic table?',
+   'Along the stair-step boundary between metals and nonmetals', ['In the far-left column only', 'In the noble gas group only', 'Across the bottom row only'],
+   ['Metals occupy most of the left and middle of the table.', 'Most nonmetals appear toward the upper right.', 'Metalloids such as silicon sit near the boundary between the two regions.'],
+   'Example: boron sits near the top of the stair-step boundary.'],
+  ['Lewis structures', 'How many lone pairs are on phosphorus in a Lewis structure of PH₃?',
+   'One', ['Zero', 'Two', 'Three'],
+   ['Phosphorus starts with five valence electrons.', 'It contributes one electron to each of three P–H bonds.', 'Two phosphorus electrons remain, making one lone pair.'],
+   'Example: in NH₃, nitrogen also has three bonds and one lone pair.'],
+  ['Lewis structures', 'How many valence electrons should appear in the Lewis structure of carbonate, CO₃²⁻?',
+   '24', ['20', '22', '26'],
+   ['Start with four electrons from carbon.', 'Add 18 from the three oxygens: 3 × 6 = 18.', 'Add two for the 2− charge. The total is 4 + 18 + 2 = 24.'],
+   'Example: hydroxide, OH⁻, has eight valence electrons: 6 + 1 + 1.'],
+  ['Lewis structures', 'Which Lewis structure description fits methane, CH₄?',
+   'A central carbon with four single bonds and no lone pairs', ['A central carbon with two double bonds to hydrogen', 'A central carbon with four lone pairs', 'Four hydrogen atoms joined in a ring'],
+   ['Carbon contributes four electrons. The four hydrogens contribute one each.', 'Each hydrogen forms one single bond to carbon and shares a pair.', 'All eight electrons are in bonds, leaving no lone pair on carbon.'],
+   'Example: CBr₄ also has four single bonds at carbon. Each bromine carries three lone pairs.'],
+  ['Ionic properties', 'Why can a solid ionic crystal crack when the layers shift?',
+   'Ions with the same charge can line up and repel', ['The ions suddenly become neutral', 'Moving the layers creates extra protons', 'The crystal turns into a gas'],
+   ['In a stable arrangement, neighboring ions often have opposite charges.', 'If one layer shifts, some ions with the same charge can move next to each other.', 'The repulsion can split the crystal along a plane.'],
+   'Example: shifting layers in a sodium chloride crystal can bring Na⁺ next to Na⁺.']
+];
+for (const [topic, prompt, answer, choices, steps, example] of concepts) {
+  addQuestion(topic, prompt, answer, choices, steps, example);
+}
+
+function drawRound() {
+  return shuffled(bank).slice(0, roundSize).map(question => {
+    const answer = question.o[question.a];
+    const choices = shuffled(question.o);
+    return {...question, o: choices, a: choices.indexOf(answer)};
+  });
+}
+
 let questions=[],index=0,correct=0,answered=false;const $=id=>document.getElementById(id);
-function start(){questions=[...bank].sort(()=>Math.random()-.5);index=0;correct=0;$('quiz').classList.remove('hidden');$('result').classList.add('hidden');render()}
+function start(){questions=drawRound();index=0;correct=0;$('quiz').classList.remove('hidden');$('result').classList.add('hidden');render()}
 function render(){answered=false;const x=questions[index];$('count').textContent=`Question ${index+1} of ${questions.length}`;$('score').textContent=`Correct: ${correct}`;$('progress').style.width=`${index/questions.length*100}%`;$('topic').textContent=x.t;$('prompt').textContent=x.q;$('choices').innerHTML='';$('feedback').className='feedback hidden';$('feedback').innerHTML='';$('next').classList.add('hidden');x.o.forEach((label,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span class="choice-text">${label}</span>`;b.onclick=()=>choose(i);$('choices').appendChild(b)})}
 function choose(n){if(answered)return;answered=true;const x=questions[index],buttons=[...$('choices').children],f=$('feedback');buttons.forEach((b,i)=>{b.disabled=true;if(i===x.a){b.classList.add('correct');b.insertAdjacentHTML('beforeend','<span class="answer-mark" aria-label="Correct answer">✓</span>')}if(i===n&&n!==x.a){b.classList.add('wrong');b.insertAdjacentHTML('beforeend','<span class="answer-mark" aria-label="Incorrect answer">×</span>')}});if(n===x.a){correct++;f.className='feedback good';f.innerHTML='<h3>That’s right.</h3><p>'+x.e+'</p>'}else{f.className='feedback bad';f.innerHTML=`<h3>Not quite</h3><p><strong>Correct answer</strong><br> ${x.o[x.a]}</p><div class="worked"><strong>Annotated example</strong><ol>${x.w.map((s,i)=>`<li><span class="annotation">Step ${i+1}</span><span>${s}</span></li>`).join('')}</ol><p><strong>Another example</strong><br>${x.e.replace(/^Example: /, "")}</p></div>`} $('score').textContent=`Correct: ${correct}`;$('next').textContent=index===questions.length-1?'See results':'Next question';$('next').classList.remove('hidden')}
 function next(){if(!answered)return;if(index<questions.length-1){index++;render()}else{ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('progress').style.width='100%';$('final-score').textContent=`${correct}/${questions.length}`;let pct=correct/questions.length;$('result-title').textContent=pct>=.85?'Strong work!':pct>=.6?'Good progress.':'A useful first pass.';$('result-note').textContent=pct>=.85?'Review any missed examples once more, then you’re in good shape.':'Replay the quiz and focus on the worked steps for the questions you missed.'}}
