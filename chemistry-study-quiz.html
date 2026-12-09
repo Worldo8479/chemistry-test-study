@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 2 Chemistry Study Quiz</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f4f1e8;
+  --ink: #212b28;
+  --muted: #545e56;
+  --line: #d4d4c9;
+  --green: #254b3d;
+  --rust: #873a25;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+  background: var(--paper);
+}
+.wrap { width: min(100% - 40px, 830px); margin: 54px auto 30px; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  padding: 12px 0 26px;
+  border-top: 2px solid var(--green);
+}
+.eyebrow, .toolbar, .tag, .letter, .tile small, .annotation {
+  font: 650 .78rem/1.4 var(--mono);
+  letter-spacing: .035em;
+}
+.eyebrow { color: var(--green); text-transform: uppercase; }
+.hero h1 {
+  margin: 10px 0;
+  font: 500 clamp(2.8rem, 7.5vw, 5rem)/.99 Georgia, serif;
+  letter-spacing: -.06em;
+}
+.hero p { margin: 14px 0 0; color: var(--muted); max-width: 53ch; }
+.elements { display: flex; align-items: flex-end; gap: 7px; padding-bottom: 4px; }
+.tile {
+  width: 62px;
+  padding: 7px 8px 5px;
+  border: 1px solid #789084;
+  background: #e3ebe0;
+  color: var(--green);
+}
+.tile:nth-child(2) { margin-bottom: 13px; }
+.tile:nth-child(3) { margin-bottom: 26px; background: #eee0cb; color: #74402f; border-color: #af8c79; }
+.tile small { display: block; font-size: .64rem; }
+.tile b { display: block; font: 500 1.85rem/1.1 Georgia, serif; }
+.panel {
+  border: 1px solid #cbcfc3;
+  padding: clamp(20px, 5vw, 38px);
+  background: #fffdf7;
+  box-shadow: 4px 5px 0 #e0e2d7;
+}
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); }
+#score { color: var(--green); }
+.bar { height: 4px; background: #e4e7dd; margin: 11px 0 25px; }
+.bar span { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s; }
+.tag { display: inline-block; color: var(--green); padding-bottom: 3px; border-bottom: 2px solid #afc2a9; }
+.question {
+  margin: 12px 0 21px;
+  font: 500 clamp(1.55rem, 4vw, 2.1rem)/1.18 Georgia, serif;
+  letter-spacing: -.026em;
+  max-width: 32ch;
+}
+.choices { display: grid; gap: 8px; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 51px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.choice:hover:not(:disabled) { border-color: #6a8c78; background: #f1f5ed; }
+.choice:disabled { cursor: default; }
+.choice.correct { border-color: #6c957c; background: #e8f1e5; color: #1e4937; }
+.choice.wrong { border-color: #b47c68; background: #f9eae2; color: #762f1c; }
+.letter {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--muted);
+}
+.correct .letter, .wrong .letter { border-color: currentColor; color: inherit; }
+.choice-text { flex: 1; }
+.answer-mark { font-weight: 750; padding: 0 3px; }
+.feedback { margin-top: 19px; border-left: 3px solid; padding: 14px 16px; }
+.feedback.good { background: #edf3e8; color: var(--green); }
+.feedback.bad { background: #f8eee1; border-color: #a55739; color: var(--ink); }
+.feedback h3 { margin: 0 0 4px; font: 600 1.35rem/1.2 Georgia, serif; }
+.feedback.bad h3 { color: var(--rust); }
+.feedback p { margin: 5px 0 0; }
+.worked { margin-top: 14px; padding-top: 12px; border-top: 1px solid #decdbc; }
+.worked ol { margin: 5px 0 12px; padding: 0; list-style: none; }
+.worked li { display: grid; grid-template-columns: 4.3rem 1fr; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eadccf; }
+.annotation { color: var(--rust); padding-top: 4px; }
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 21px; }
+button.primary, button.secondary {
+  padding: 9px 14px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.primary { background: var(--green); color: #fffdf7; }
+.primary:hover { background: #193b30; }
+button.secondary { padding-left: 0; color: var(--green); background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.primary:not(.hidden) + .secondary { padding-left: 10px; }
+button:focus-visible { outline: 2px solid #365b94; outline-offset: 3px; }
+.hidden { display: none !important; }
+.small, .footer { color: var(--muted); font-size: .88rem; }
+.footer { padding: 17px 0 0; }
+.result { padding: 13px 0; }
+.result h2 { margin: 5px 0; font: 500 2rem/1.1 Georgia, serif; }
+.result .score { margin-top: 10px; font: 500 clamp(3.5rem, 11vw, 6rem)/1 Georgia, serif; color: var(--green); }
+@media (max-width: 620px) {
+  .wrap { margin-top: 24px; }
+  .hero { grid-template-columns: 1fr; gap: 12px; padding-bottom: 18px; }
+  .elements { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Integrated Science · Unit 2</div>
+    <h1>Chemistry<br>study quiz</h1>
+    <p>Choose an answer to check it. If you miss one, a worked example shows how to solve it.</p>
+  </div>
+  <div class="elements" aria-hidden="true">
+    <div class="tile"><small>6</small><b>C</b><small>Carbon</small></div>
+    <div class="tile"><small>8</small><b>O</b><small>Oxygen</small></div>
+    <div class="tile"><small>11</small><b>Na</b><small>Sodium</small></div>
+  </div>
+</header>
+<section class="panel" id="quiz"><div class="toolbar"><span id="count">Question 1 of 25</span><span id="score">Correct: 0</span></div><div class="bar"><span id="progress"></span></div><span class="tag" id="topic"></span><h2 class="question" id="prompt"></h2><div class="choices" id="choices"></div><div id="feedback" class="feedback hidden" aria-live="polite"></div><div class="actions"><button class="primary hidden" id="next">Next question</button><button class="secondary" id="restart">Restart quiz</button></div></section>
+<section class="panel hidden" id="result"><div class="result"><div class="eyebrow">Quiz complete</div><div class="score" id="final-score"></div><h2 id="result-title"></h2><p id="result-note" class="small"></p><button class="primary" id="again">Try again</button></div></section>
+<div class="footer">Based on the Unit 2 chemistry test review.</div>
+</main>
+<script>
+const bank=[
+{t:'Periodic table',q:'Which description correctly compares periods and groups?',o:['Periods go vertically; groups go horizontally.','Periods go horizontally; groups go vertically.','Both go horizontally.','Both go vertically.'],a:1,w:['Find the row first: a period runs left to right.','A column is a group and runs top to bottom.','So the correct pairing is periods horizontal, groups vertical.'],e:'Example: sodium (Na) and chlorine (Cl) sit in the same period because they share a row; lithium (Li) and sodium share a group because they share a column.'},
+{t:'Periodic table',q:'Elements in the same main group usually have similar chemical behavior because they have the same number of…',o:['neutrons','energy levels','valence electrons','protons'],a:2,w:['Chemical bonding uses the outermost electrons.','Elements in a main-group column have the same number of outer, or valence, electrons.','That shared outer-electron pattern explains their similar behavior.'],e:'Example: Li and Na are in Group 1, each with one valence electron, so both tend to lose one electron and form +1 ions.'},
+{t:'Electron configuration',q:'What is the shell electron configuration of magnesium (Mg)?',o:['2, 8, 2','2, 8, 8, 2','2, 6, 2','2, 8, 4'],a:0,w:['Magnesium’s atomic number is 12, so a neutral atom has 12 electrons.','Fill the first shell with 2, then the second with 8.','The 2 electrons left go in the third shell: 2, 8, 2.'],e:'Example: calcium has 20 electrons. Arrange them as 2 + 8 + 8 + 2 = 20, giving 2, 8, 8, 2.'},
+{t:'Electron configuration',q:'How many valence electrons does bromine (Br), a Group 17 element, have?',o:['1','2','7','17'],a:2,w:['For main-group elements, use the ones digit of group 13–18.','Group 17 ends in 7.','Bromine therefore has 7 valence electrons.'],e:'Example: oxygen is in Group 16, so it has 6 valence electrons and needs 2 more for a full outer shell.'},
+{t:'Periodic trends',q:'As you move from left to right across a period, atomic radius generally…',o:['increases','decreases','stays the same','changes randomly'],a:1,w:['Across a row, the number of protons increases.','The added positive nuclear charge pulls electrons more strongly while they are added to the same main energy level.','That stronger pull makes the atom smaller overall.'],e:'Example: compare Na and Cl in the same row. Chlorine has more protons pulling on its electrons, so Cl has a smaller atomic radius than Na.'},
+{t:'Periodic trends',q:'What usually happens to atomic radius as you move down a group?',o:['It increases because new electron shells are added.','It decreases because atoms lose shells.','It stays constant.','It becomes zero at the bottom.'],a:0,w:['Moving down a group adds a main energy level, or shell.','Outer electrons are farther from the nucleus and are shielded by inner electrons.','The atomic radius therefore increases.'],e:'Example: potassium is below sodium in Group 1. Potassium has an extra occupied shell, so its atom is larger.'},
+{t:'Periodic trends',q:'Why do halogens (Group 17) commonly form ions with a −1 charge?',o:['They lose one electron.','They gain one electron to fill the valence shell.','They lose seven protons.','They share all their electrons equally.'],a:1,w:['A Group 17 atom has 7 valence electrons.','A full outer shell is reached by gaining 1 electron.','One gained electron gives the atom one more negative charge than positive charge: −1.'],e:'Example: chlorine gains one electron to become Cl⁻. Its 17 protons and 18 electrons give a net charge of −1.'},
+{t:'Periodic trends',q:'Which group contains elements with a full valence shell that are generally unreactive?',o:['Alkali metals','Halogens','Noble gases','Transition metals'],a:2,w:['Reactivity often comes from atoms gaining, losing, or sharing electrons to fill the outer shell.','Noble gases already have a full valence shell in the usual pattern.','They are therefore generally unreactive.'],e:'Example: neon already has a full outer shell, so it has little tendency to gain, lose, or share electrons.'},
+{t:'Ionic bonding',q:'Why do metals commonly form positive ions (cations)?',o:['They gain protons.','They lose valence electrons.','They share neutrons.','They gain a negative charge.'],a:1,w:['Metals usually have only a few valence electrons.','Losing those electrons can leave a full inner shell.','With fewer electrons than protons, the atom becomes positively charged.'],e:'Example: sodium loses its one valence electron. It has 11 protons and 10 electrons, so it becomes Na⁺.'},
+{t:'Ionic formulas',q:'What is the correct formula for the ionic compound formed from Na⁺ and Cl⁻?',o:['NaCl₂','Na₂Cl','NaCl','Na₂Cl₂'],a:2,w:['Write the ion charges: Na⁺ and Cl⁻.','One +1 charge and one −1 charge cancel.','Use the simplest whole-number ratio: one sodium for one chloride, NaCl.'],e:'Example: Mg²⁺ and Cl⁻ need two chloride ions to balance one magnesium ion: MgCl₂. Check that +2 + 2(−1) = 0.'},
+{t:'Ionic formulas',q:'What formula forms from calcium ions (Ca²⁺) and bromide ions (Br⁻)?',o:['CaBr','CaBr₂','Ca₂Br','Ca₂Br₂'],a:1,w:['Calcium contributes +2; each bromide contributes −1.','Two bromide ions are needed to balance one calcium ion.','The neutral formula is CaBr₂.'],e:'Example: Ca²⁺ with F⁻ also gives CaF₂. Add the charges: +2 + 2(−1) = 0.'},
+{t:'Ionic formulas',q:'Which is the formula for calcium nitrate, made from Ca²⁺ and NO₃⁻?',o:['CaNO₃','Ca₂(NO₃)₃','Ca(NO₃)₂','Ca₃(NO₃)₂'],a:2,w:['Calcium has charge +2; nitrate has charge −1.','Two nitrate ions are needed for each calcium ion.','Because nitrate is a polyatomic ion, keep it together and use parentheses: Ca(NO₃)₂.'],e:'Example: Mg²⁺ and hydroxide OH⁻ form Mg(OH)₂. The parentheses show that two whole hydroxide ions are present.'},
+{t:'Ionic naming',q:'What is the correct name for Fe₂O₃?',o:['Iron oxide','Iron(III) oxide','Iron(II) oxide','Iron trioxide'],a:1,w:['Oxygen forms oxide ions with −2 charge. Three oxide ions total −6.','The two iron ions must total +6, so each iron is +3.','Use a Roman numeral for the transition metal’s charge: iron(III) oxide.'],e:'Example: FeCl₂ has two Cl⁻ ions, total −2, so iron is +2. Its name is iron(II) chloride.'},
+{t:'Ionic naming',q:'Why do transition-metal compound names often include a Roman numeral?',o:['It gives the number of atoms in the formula.','It indicates the metal’s charge in that compound.','It gives the metal’s atomic number.','It indicates the number of neutrons.'],a:1,w:['Many transition metals can form more than one ion charge.','The Roman numeral tells which charge the metal has in this particular compound.','It is not an atom count; covalent prefixes are used for that.'],e:'Example: iron(II) means Fe²⁺, while iron(III) means Fe³⁺. In Fe₂O₃, charge balance identifies iron as +3.'},
+{t:'Ionic properties',q:'Why can an ionic compound conduct electricity when dissolved in water but usually not as a solid?',o:['Its electrons become protons in water.','In solution, ions can move; in a solid lattice, ions are fixed in place.','Water makes every ionic compound metallic.','The solid has no charged particles.'],a:1,w:['Electrical current needs charged particles that can move.','In a solid ionic lattice, the ions are held in fixed positions.','When dissolved, separated ions can move through the water and carry charge.'],e:'Example: dissolved salt conducts because Na⁺ and Cl⁻ move in solution. A dry salt crystal contains charged ions, but they cannot flow through the solid.'},
+{t:'Ionic structure',q:'Why do ionic compounds form repeating crystal lattices?',o:['Oppositely charged ions arrange to maximize attraction and stability.','All ions have the same charge and repel.','The atoms form shared electron pairs.','The ions arrange randomly and never repeat.'],a:0,w:['Ionic compounds contain positive cations and negative anions.','Opposite charges attract, while like charges repel.','A repeating arrangement places many opposite charges near one another and creates a stable lattice.'],e:'Example: in a salt crystal, each Na⁺ is surrounded by nearby Cl⁻ ions, and each Cl⁻ by Na⁺ ions, in a repeating pattern.'},
+{t:'Covalent bonding',q:'What happens to electrons in a covalent bond?',o:['They transfer completely from one atom to another.','They are shared between atoms.','They turn into protons.','They disappear from the molecule.'],a:1,w:['Covalent compounds usually form between nonmetals.','Rather than transferring electrons, atoms share pairs of valence electrons.','The shared electrons help each atom fill its outer shell.'],e:'Example: in H₂, each hydrogen shares one electron. The shared pair counts toward a filled first shell for both atoms.'},
+{t:'Covalent naming',q:'What is the correct name for CO₂?',o:['Carbon monoxide','Carbon dioxide','Carbon trioxide','Dicarbon monoxide'],a:1,w:['This is a covalent compound of two nonmetals, so prefixes show atom counts.','There is 1 carbon: the first element usually omits mono-.','There are 2 oxygens: di- plus oxide gives dioxide.'],e:'Example: CO has one oxygen, so it is carbon monoxide. The second element uses a prefix even when there is one.'},
+{t:'Covalent naming',q:'What is the correct name for N₂O₅?',o:['Nitrogen pentoxide','Dinitrogen pentoxide','Dinitrogen oxide','Nitrogen dioxide'],a:1,w:['There are 2 nitrogen atoms, so the first element gets di-: dinitrogen.','There are 5 oxygen atoms, so use penta- with oxide.','The a in penta- is dropped before oxide: pentoxide.'],e:'Example: P₂O₅ is diphosphorus pentoxide. Count each subscript and apply the matching prefix.'},
+{t:'Covalent naming',q:'What is the formula for phosphorus trichloride?',o:['PCl','PCl₃','P₃Cl','P₃Cl₃'],a:1,w:['No prefix on phosphorus means one phosphorus atom.','Tri- means three chlorine atoms.','Write the symbols with those counts: PCl₃.'],e:'Example: nitrogen trifluoride has one nitrogen (no mono- on the first element) and three fluorines: NF₃.'},
+{t:'Covalent naming',q:'What is the formula for carbon monoxide?',o:['CO','CO₂','C₂O','C₂O₂'],a:0,w:['Carbon has no prefix, so there is one carbon atom.','Monoxide means one oxygen atom.','The formula is CO.'],e:'Example: carbon dioxide has one carbon and two oxygens, so it is CO₂. Read prefixes before writing subscripts.'},
+{t:'Lewis structures',q:'In a Lewis dot structure, what do the dots around an element symbol represent?',o:['All of its protons','Its valence electrons','Its neutrons','Its occupied shells'],a:1,w:['Lewis dot diagrams focus on electrons used in bonding.','The dots represent the outermost, or valence, electrons.','Those electrons can be transferred in ionic bonding or shared in covalent bonding.'],e:'Example: oxygen has 6 valence electrons, so its Lewis symbol has six dots. It can gain or share two electrons to complete an octet.'},
+{t:'Lewis structures',q:'How many shared electron pairs (bonds) are between the carbon and each oxygen in CO₂?',o:['One single bond to each oxygen','Two double bonds, one to each oxygen','One triple bond and one single bond','No bonds; electrons transfer'],a:1,w:['Carbon has 4 valence electrons; each oxygen has 6.','A double bond is two shared pairs.','The Lewis structure O=C=O uses two double bonds and gives each atom a full outer shell.'],e:'Example: in O=C=O, carbon shares two pairs with each oxygen. Count each line as one shared pair.'},
+{t:'Lewis structures',q:'What shape does the Unit 2 review identify for a water molecule (H₂O)?',o:['Straight line','Bent, with oxygen bonded to two hydrogens','Triangle with hydrogen at the center','Circular ring'],a:1,w:['Oxygen is the central atom in the simple H₂O structure.','It forms one covalent bond to each of the two hydrogen atoms.','The molecule is bent, not a straight line.'],e:'Example: draw H–O–H and add two lone pairs to oxygen. Those lone pairs help explain why the three atoms are not arranged in a straight line.'},
+{t:'Ionic formulas',q:'What is the formula for magnesium oxide from Mg²⁺ and O²⁻?',o:['MgO','Mg₂O','MgO₂','Mg₂O₂'],a:0,w:['Magnesium has +2 and oxide has −2.','The charges cancel in a one-to-one ratio.','Reduce to the simplest whole-number ratio: MgO.'],e:'Example: Ca²⁺ and O²⁻ also form CaO. Although the charges are both 2, one of each already balances.'}
+];
+let questions=[],index=0,correct=0,answered=false;const $=id=>document.getElementById(id);
+function start(){questions=[...bank].sort(()=>Math.random()-.5);index=0;correct=0;$('quiz').classList.remove('hidden');$('result').classList.add('hidden');render()}
+function render(){answered=false;const x=questions[index];$('count').textContent=`Question ${index+1} of ${questions.length}`;$('score').textContent=`Correct: ${correct}`;$('progress').style.width=`${index/questions.length*100}%`;$('topic').textContent=x.t;$('prompt').textContent=x.q;$('choices').innerHTML='';$('feedback').className='feedback hidden';$('feedback').innerHTML='';$('next').classList.add('hidden');x.o.forEach((label,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span class="choice-text">${label}</span>`;b.onclick=()=>choose(i);$('choices').appendChild(b)})}
+function choose(n){if(answered)return;answered=true;const x=questions[index],buttons=[...$('choices').children],f=$('feedback');buttons.forEach((b,i)=>{b.disabled=true;if(i===x.a){b.classList.add('correct');b.insertAdjacentHTML('beforeend','<span class="answer-mark" aria-label="Correct answer">✓</span>')}if(i===n&&n!==x.a){b.classList.add('wrong');b.insertAdjacentHTML('beforeend','<span class="answer-mark" aria-label="Incorrect answer">×</span>')}});if(n===x.a){correct++;f.className='feedback good';f.innerHTML='<h3>That’s right.</h3><p>'+x.e+'</p>'}else{f.className='feedback bad';f.innerHTML=`<h3>Not quite</h3><p><strong>Correct answer</strong><br> ${x.o[x.a]}</p><div class="worked"><strong>Annotated example</strong><ol>${x.w.map((s,i)=>`<li><span class="annotation">Step ${i+1}</span><span>${s}</span></li>`).join('')}</ol><p><strong>Another example</strong><br>${x.e.replace(/^Example: /, "")}</p></div>`} $('score').textContent=`Correct: ${correct}`;$('next').textContent=index===questions.length-1?'See results':'Next question';$('next').classList.remove('hidden')}
+function next(){if(!answered)return;if(index<questions.length-1){index++;render()}else{ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('progress').style.width='100%';$('final-score').textContent=`${correct}/${questions.length}`;let pct=correct/questions.length;$('result-title').textContent=pct>=.85?'Strong work!':pct>=.6?'Good progress.':'A useful first pass.';$('result-note').textContent=pct>=.85?'Review any missed examples once more, then you’re in good shape.':'Replay the quiz and focus on the worked steps for the questions you missed.'}}
+$('next').onclick=next;$('restart').onclick=start;$('again').onclick=start;start();
+</script></body></html>
